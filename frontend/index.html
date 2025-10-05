@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AirFlow - NASA TEMPO Air Quality Forecasting</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/styles.css?v=5.1">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <h1>🛰️ AirFlow <span class="tempo-badge" title="Powered by NASA TEMPO Mission - First space-based instrument for hourly air quality monitoring of North America">TEMPO-Powered ✨</span></h1>
+                <p class="subtitle">From EarthData to Action: Hourly air quality forecasting using NASA's TEMPO satellite</p>
+                <div class="mission-info">
+                    <span class="info-badge" title="TEMPO Level-2 NO₂ and O₃ column retrievals at 2x2km resolution">📡 Data: TEMPO L2 NO₂/O₃</span>
+                    <span class="info-badge" title="Hourly updates from geostationary orbit">⏱️ Cadence: Hourly</span>
+                    <span class="info-badge" title="Coverage: North America, 2x2km spatial resolution">🌎 Coverage: North America</span>
+                </div>
+            </div>
+            <div class="controls">
+                <button id="demoBtn" class="btn btn-demo" title="One-click complete demo workflow">🎬 Demo Mode</button>
+                <button id="refreshBtn" class="btn btn-primary">🔄 Refresh Data</button>
+                <button id="toggleHeatmapBtn" class="btn btn-secondary">🗺️ Toggle Heatmap</button>
+                <button id="navigationBtn" class="btn btn-secondary">🧭 Navigate</button>
+                <button id="impactBtn" class="btn btn-secondary">📊 Impact</button>
+                <button id="realtimeBtn" class="btn btn-success">▶️ Start Real-time</button>
+            </div>
+        </header>
+
+        <!-- Status bar -->
+        <div id="status" class="status-bar">Ready</div>
+
+        <!-- Main content -->
+        <div class="main-content">
+            <!-- Map container -->
+            <div id="map"></div>
+            
+            <!-- Data Provenance Footer -->
+            <div class="data-provenance">
+                <div class="provenance-content">
+                    <span class="provenance-title">📊 Data Sources:</span>
+                    <span class="source-badge tempo">🛰️ TEMPO (NASA)</span>
+                    <span class="source-badge airnow">📡 AirNow (EPA)</span>
+                    <span class="source-badge weather">🌤️ OpenWeather</span>
+                    <span class="last-update" id="lastUpdate">Last updated: Loading...</span>
+                    <button id="provenanceInfo" class="info-btn" title="View data transparency details">ℹ️</button>
+                </div>
+            </div>
+            
+            <!-- Time slider -->
+            <div class="time-control">
+                <label for="timeSlider">Time: <span id="timeLabel">--</span></label>
+                <input type="range" id="timeSlider" min="0" max="23" value="0" disabled>
+                <button id="playBtn" class="btn btn-small" disabled>▶️ Play</button>
+            </div>
+
+            <!-- Legend -->
+            <div class="legend">
+                <h3>Air Quality Index (AQI)</h3>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: #00e400;"></span>
+                    <span>Good (0-50)</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: #ffff00;"></span>
+                    <span>Moderate (51-100)</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: #ff7e00;"></span>
+                    <span>Unhealthy for Sensitive (101-150)</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: #ff0000;"></span>
+                    <span>Unhealthy (151-200)</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: #8f3f97;"></span>
+                    <span>Very Unhealthy (201-300)</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: #7e0023;"></span>
+                    <span>Hazardous (301+)</span>
+                </div>
+            </div>
+
+            <!-- Info panel -->
+            <div class="info-panel" id="infoPanel">
+                <h3>About AirFlow</h3>
+                <p>Real-time air quality forecasting with route safety analysis.</p>
+                <ul>
+                    <li><strong>Click "Refresh Data"</strong> to load observations</li>
+                    <li><strong>Start Real-time</strong> for continuous updates (every 5 min)</li>
+                    <li><strong>Navigate</strong> to analyze route air quality</li>
+                    <li><strong>Click map</strong> for 6-hour forecast</li>
+                </ul>
+                <p class="small">🔴 <span id="realtimeStatus">Real-time: OFF</span></p>
+            </div>
+
+            <!-- Impact Panel -->
+            <div class="impact-panel" id="impactPanel" style="display: none;">
+                <h3>📊 Impact Metrics</h3>
+                <div class="impact-grid">
+                    <div class="impact-card">
+                        <div class="impact-value" id="populationExposed">—</div>
+                        <div class="impact-label">Population Monitored</div>
+                    </div>
+                    <div class="impact-card">
+                        <div class="impact-value" id="unhealthyHours">—</div>
+                        <div class="impact-label">Unhealthy Hours Detected</div>
+                    </div>
+                    <div class="impact-card">
+                        <div class="impact-value" id="erVisitsAvoided">—</div>
+                        <div class="impact-label">Est. ER Visits Avoided*</div>
+                    </div>
+                </div>
+                <div class="model-metrics" id="modelMetrics">
+                    <h4>Model Performance & Explainability</h4>
+                    <div class="metrics-grid" id="metricsContent">
+                        <span class="metric"><strong>RMSE:</strong> <span id="rmse">—</span> µg/m³</span>
+                        <span class="metric"><strong>MAE:</strong> <span id="mae">—</span> µg/m³</span>
+                        <span class="metric"><strong>R²:</strong> <span id="r2">—</span></span>
+                    </div>
+                    
+                    <div class="feature-importance" id="featureImportance" style="margin-top: 1rem;">
+                        <h5 style="font-size: 0.9rem; margin-bottom: 0.5rem;">Feature Importance</h5>
+                        <div id="importanceChart" style="font-size: 0.8rem;"></div>
+                    </div>
+                    
+                    <div class="uncertainty-info" id="uncertaintyInfo" style="margin-top: 1rem;">
+                        <h5 style="font-size: 0.9rem; margin-bottom: 0.5rem;">Prediction Confidence</h5>
+                        <div id="confidenceStats" style="font-size: 0.8rem;"></div>
+                    </div>
+                </div>
+                <p class="small">*Conservative estimates based on EPA public health data. Assumes 10% alert response rate.</p>
+            </div>
+
+            <!-- Navigation panel (hidden by default) -->
+            <div class="navigation-panel" id="navigationPanel" style="display: none;">
+                <h3>🧭 Route Safety Analysis</h3>
+                <div class="nav-instructions">Click two points on the map: start (green) and destination (red)</div>
+                <div class="nav-points">
+                    <div><strong>Start:</strong> <span id="navStart">Not set</span></div>
+                    <div><strong>Destination:</strong> <span id="navEnd">Not set</span></div>
+                </div>
+                <label>
+                    <input type="checkbox" id="sensitiveGroup"> I'm in a sensitive group (asthma, elderly, children)
+                </label>
+                <button id="analyzeRouteBtn" class="btn btn-primary" disabled>Analyze Route</button>
+                <button id="cancelNavBtn" class="btn btn-secondary">Cancel</button>
+                <div id="navResults" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>NASA Space Apps Challenge 2025 | Built with ❤️ for cleaner air</p>
+        </footer>
+    </div>
+
+    <!-- Socket.IO for real-time updates -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- Leaflet.heat plugin -->
+    <script src="/static/vendor/leaflet.heat.min.js"></script>
+    
+    <!-- Main application JS -->
+    <script src="/static/js/main.js?v=5.1"></script>
+</body>
+</html>

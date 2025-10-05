@@ -1,0 +1,83 @@
+# Demo Recording Steps for AirFlow
+
+## Pre-Recording Checklist
+- [ ] Server running: `python backend/app.py`
+- [ ] Browser at `http://localhost:5000`
+- [ ] Screen recording software ready (OBS, QuickTime, etc.)
+- [ ] Microphone tested
+- [ ] Practice run completed
+
+## Recording Steps (2-3 minutes)
+
+### Scene 1: Introduction (10 sec)
+1. Show browser with AirFlow loaded
+2. Point out title and subtitle
+3. Read info panel explaining the problem
+
+**Voiceover**: "Air pollution kills 7 million people yearly. Current data is too sparse and slow for personal decisions."
+
+### Scene 2: Refresh Data (15 sec)
+1. Click "Refresh Data" button
+2. Show status indicator updating
+3. Wait for map to populate (~10 seconds)
+4. Pan/zoom to show multiple markers
+
+**Voiceover**: "AirFlow fuses NASA TEMPO satellite data with ground stations. Watch as we load 24 hours of observations."
+
+### Scene 3: Time Slider (20 sec)
+1. Move time slider from left to right slowly
+2. Show heatmap changing colors
+3. Point to specific hotspots (red areas)
+4. Optionally click "Play" button
+
+**Voiceover**: "The time slider shows how pollution evolves. See morning rush hour peaks and nighttime lows."
+
+### Scene 4: Forecast (30 sec)
+1. Click a location on the map
+2. Wait for forecast popup
+3. Read through 6-hour forecast
+4. Point to AQI colors and categories
+5. Close popup and click another location
+
+**Voiceover**: "Click anywhere for a 6-hour forecast. Machine learning predicts PM2.5 with AQI color-coding."
+
+### Scene 5: Toggle Heatmap (10 sec)
+1. Click "Toggle Heatmap" button
+2. Show map without heatmap (just markers)
+3. Toggle back on
+
+**Voiceover**: "The heatmap overlay visualizes pollution intensity across neighborhoods."
+
+### Scene 6: API Demo (optional, 15 sec)
+1. Switch to terminal
+2. Run: `curl "http://localhost:5000/predict?lat=37.77&lon=-122.42"`
+3. Show JSON response
+
+**Voiceover**: "RESTful API enables integration with other apps and services."
+
+### Scene 7: Close (10 sec)
+1. Return to map view
+2. Show legend and controls
+3. Fade to project logo or title slide
+
+**Voiceover**: "AirFlow: From EarthData to action. Production-ready air quality forecasting for healthier communities."
+
+## Post-Production
+- Trim to 2 minutes if needed
+- Add title card at start
+- Add end card with contact info
+- Export at 1080p, 30fps
+
+## Alternative: Screenshot Tour
+If video recording isn't possible, capture these screenshots:
+1. Initial page load
+2. Map with data loaded (heatmap visible)
+3. Time slider at different positions (3 screenshots)
+4. Forecast popup example
+5. Terminal with API call
+
+## Tips
+- Keep cursor movements smooth
+- Avoid unnecessary scrolling
+- Speak clearly and confidently
+- Show passion for the project!
